@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c9eeee">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Мобильный прототип сценария перевода Маме">
+  <title>Сценарии перевода</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="prototype.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <section id="home" class="view home" aria-label="Главный экран">
+      <div class="artwork">
+        <img class="screen-image" src="assets/home.png" width="786" height="1556" alt="" fetchpriority="high">
+        <button id="open-menu" type="button" class="hotspot home-avatar" aria-label="Оглавление сценариев"></button>
+        <button id="open-contacts-action" type="button" class="hotspot home-transfer-action"
+                aria-label="Перевести"></button>
+        <button id="open-contacts-row" type="button" class="hotspot home-transfer-row"
+                aria-label="На Сбер или в другой банк"></button>
+        <button id="open-transfer" type="button" class="hotspot home-mom" aria-label="Мама"></button>
+      </div>
+    </section>
+
+    <section id="menu" class="view menu" aria-label="Оглавление" hidden>
+      <div class="scenario-list">
+        <button id="start-first" type="button">Сценарий 1</button>
+        <button id="start-second" type="button">Сценарий 2</button>
+      </div>
+    </section>
+
+    <section id="contacts" class="view contacts" aria-labelledby="contacts-title" hidden>
+      <header class="contacts-header">
+        <button id="contacts-back" class="contacts-back" type="button" aria-label="Назад">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m12 2.5-7.5 7.5 7.5 7.5" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <h1 id="contacts-title">
+          <img class="screen-image" src="assets/contacts-title.svg" width="184" height="64" alt="Кому перевести">
+        </h1>
+      </header>
+
+      <form id="contacts-search-form" class="contacts-search" role="search">
+        <label class="sr-only" for="contacts-search">Поиск получателя</label>
+        <input id="contacts-search" type="text" inputmode="text" enterkeyhint="search"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="По телефону карте или счёту">
+        <img class="contacts-placeholder" src="assets/contacts-placeholder.svg" width="298" height="20" alt="">
+        <img id="contacts-qr" class="contacts-qr" src="assets/contact-qr.svg" width="24" height="24" alt="">
+        <button id="contacts-clear" class="contacts-clear" type="button" aria-label="Очистить поиск" hidden>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="m3 3 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </form>
+
+      <ul class="contacts-list" aria-label="Получатели">
+        <li class="contact-item" data-contact="Себе в другой банк" data-phone="79998887766">
+          <div class="contact-row">
+            <img class="contact-avatar" src="assets/contact-self.png" width="36" height="38" alt="">
+            <img class="screen-image" src="assets/contacts-row-self.svg" width="393" height="64"
+                 alt="Себе в другой банк, +7 999 888 77 66">
+          </div>
+        </li>
+        <li class="contact-item" data-contact="Мария Смирнова" data-phone="79001112233">
+          <div class="contact-row">
+            <img class="contact-avatar" src="assets/contact-maria.png" width="36" height="38" alt="">
+            <img class="screen-image" src="assets/contacts-row-maria.svg" width="393" height="64"
+                 alt="Мария Смирнова, +7 900 111-22-33">
+          </div>
+        </li>
+        <li id="contact-mom-item" class="contact-item" data-contact="Мама" data-phone="79112223344">
+          <button id="contact-mom" class="contact-row" type="button">
+            <span class="contact-avatar contact-initials" aria-hidden="true"></span>
+            <img class="screen-image" src="assets/contacts-row-mom.svg" width="393" height="64"
+                 alt="Мама, +7 911 222 33-44">
+          </button>
+        </li>
+        <li class="contact-item" data-contact="Владимир Олегович С." data-phone="79002222233">
+          <div class="contact-row">
+            <span class="contact-avatar contact-initials" aria-hidden="true"></span>
+            <img class="screen-image" src="assets/contacts-row-vladimir.svg" width="393" height="64"
+                 alt="Владимир Олегович С., +7 900 222-22-33">
+          </div>
+        </li>
+      </ul>
+      <div id="contacts-initial-group" class="contacts-initial-group">
+        <h2><img class="screen-image" src="assets/contacts-letter-a.svg" width="393" height="48" alt="А"></h2>
+        <img class="screen-image" src="assets/extra-contact.svg" width="393" height="64"
+             alt="Владимир Олегович С., +7 900 222-22-33">
+      </div>
+    </section>
+
+    <section id="transfer" class="view transfer" aria-label="Перевод Маме" hidden>
+      <form id="transfer-form" novalidate>
+        <header class="artwork transfer-header">
+          <img class="screen-image scenario-one-image" src="assets/recipient.png" width="786" height="126"
+               alt="+7 911 222 33 44">
+          <img class="screen-image scenario-two-image two-header-expanded" src="assets/two-header-expanded.png"
+               width="750" height="364" alt="">
+          <img class="screen-image scenario-two-image two-header-compact" src="assets/two-header-compact.png"
+               width="750" height="88" alt="">
+          <h1 class="sr-only">Мама</h1>
+          <button id="back-home" type="button" class="hotspot transfer-back" aria-label="Назад"></button>
+        </header>
+
+        <div class="amount-details">
+          <div class="amount-row">
+            <label for="amount" class="sr-only">Сумма перевода в рублях</label>
+            <div id="amount-field" class="amount-field">
+              <span id="amount-mirror" aria-hidden="true">0</span>
+              <input id="amount" type="text" inputmode="numeric" enterkeyhint="done"
+                     autocomplete="off" spellcheck="false" value="0">
+            </div>
+            <span class="currency" aria-hidden="true">₽</span>
+          </div>
+          <img class="fee" src="assets/fee.png" width="202" height="46" alt="Без комиссии">
+          <img class="scenario-two-image two-fee" src="assets/two-fee.svg" width="375" height="26" alt="Комиссии нет">
+          <div class="amount-options">
+            <div id="quick-amounts" class="artwork quick-amounts" aria-label="Быстрые суммы">
+              <img class="screen-image" src="assets/quick-amounts.png" width="482" height="70" alt="">
+              <button type="button" class="hotspot quick-first" data-amount="500" aria-label="500 ₽"></button>
+              <button type="button" class="hotspot quick-second" data-amount="1000" aria-label="1 000 ₽"></button>
+              <button type="button" class="hotspot quick-third" data-amount="5000" aria-label="5 000 ₽"></button>
+            </div>
+            <img id="message-chip" class="message-chip" src="assets/message.png" width="270" height="70" alt="">
+            <img class="scenario-two-image two-amount-options" src="assets/two-amount-options.png"
+                 width="362" height="80" alt="Сообщение, Ещё">
+          </div>
+        </div>
+
+        <div class="artwork accounts">
+          <img class="screen-image scenario-one-image" src="assets/accounts.png" width="726" height="292"
+               alt="Со счёта Зарплатный, остаток 17 440 ₽.">
+          <img class="screen-image scenario-one-image bank-card-tbank" src="assets/accounts-tbank.png"
+               width="726" height="292" alt="">
+          <img class="screen-image scenario-two-image" src="assets/two-accounts.png" width="686" height="304"
+               alt="Со счёта Зарплатный, остаток 17 440 ₽.">
+          <img class="screen-image scenario-two-image bank-card-tbank" src="assets/two-accounts-tbank.png"
+               width="686" height="304" alt="">
+          <button id="choose-bank" class="hotspot choose-bank" type="button" aria-haspopup="dialog"
+                  aria-controls="bank-picker" aria-label="Мария Александровна С., Сбер. Выбрать банк"></button>
+        </div>
+
+        <img class="sbp-terms scenario-one-image" src="assets/sbp-terms.png" width="430" height="56"
+             alt="Соглашаюсь с условиями СБП">
+        <img class="sbp-terms scenario-two-image two-sbp-terms" src="assets/two-sbp-terms.png"
+             width="418" height="44" alt="Соглашаюсь с условиями СБП">
+        <button id="send" class="send" type="submit" disabled>
+          <span id="send-label">Перевести</span>
+          <svg class="send-spinner" aria-hidden="true" viewBox="0 0 22 22">
+            <circle cx="11" cy="11" r="9.75" pathLength="100" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="72 100"/>
+          </svg>
+        </button>
+        <span id="send-status" class="sr-only" role="status"></span>
+      </form>
+    </section>
+
+    <section id="success" class="view success" aria-label="Статус перевода" hidden>
+      <div class="success-body">
+        <div class="success-card">
+          <svg class="success-check" aria-hidden="true" viewBox="0 0 107 95">
+            <defs>
+              <linearGradient id="success-color" x1="5%" x2="95%" y1="45%" y2="28%">
+                <stop offset="0%" stop-color="#d5fa26"/>
+                <stop offset="52%" stop-color="#24d441"/>
+                <stop offset="100%" stop-color="#2fcde1"/>
+              </linearGradient>
+            </defs>
+            <path d="M16 44 43.5 74 91 23.5" fill="none" stroke="url(#success-color)"
+                  stroke-width="21" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+          </svg>
+          <h1 id="success-title" class="success-title reveal" tabindex="-1">
+            <img class="screen-image" src="assets/success-title.png" width="234" height="58" alt="Перевели">
+          </h1>
+          <p id="success-amount" class="success-amount reveal"></p>
+          <img id="success-recipient" class="success-recipient reveal" src="assets/success-recipient.png" width="398" height="86"
+               alt="Без комиссии. Мария Александровна С.">
+          <button id="success-home" type="button" class="success-home reveal">
+            <img class="screen-image" src="assets/success-button.png" width="666" height="112" alt="На главный">
+          </button>
+        </div>
+        <img class="success-receipt reveal" src="assets/receipt.png" width="388" height="244" alt="Чек">
+        <img class="success-auto reveal" src="assets/auto.png" width="330" height="244" alt="Автоперевод">
+      </div>
+    </section>
+
+    <dialog id="bank-picker" class="bank-picker" aria-labelledby="bank-picker-title">
+      <div class="bank-picker-content">
+        <h2 id="bank-picker-title">Куда</h2>
+        <button class="bank-option" type="button" data-bank="sber" aria-pressed="true" autofocus>
+          <img src="assets/option-sber.png" width="80" height="80" alt="">
+          Сбер
+        </button>
+        <button class="bank-option" type="button" data-bank="tbank" aria-pressed="false">
+          <img src="assets/option-tbank.png" width="80" height="80" alt="">
+          Т-Банк
+        </button>
+        <button class="bank-option" type="button" disabled>
+          <img src="assets/option-other-bank.png" width="80" height="80" alt="">
+          В другой банк
+        </button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>
