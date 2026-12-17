@@ -15,6 +15,7 @@
     <section id="home" class="view home" aria-label="Главный экран">
       <div class="artwork">
         <img class="screen-image" src="assets/home.png" width="786" height="1556" alt="" fetchpriority="high">
+        <span class="mom-avatar" aria-hidden="true"></span>
         <button id="open-menu" type="button" class="hotspot home-avatar" aria-label="Оглавление сценариев"></button>
         <button id="open-contacts-action" type="button" class="hotspot home-transfer-action"
                 aria-label="Перевести"></button>
@@ -78,6 +79,7 @@
             <span class="contact-avatar contact-initials" aria-hidden="true"></span>
             <img class="screen-image" src="assets/contacts-row-mom.svg" width="393" height="64"
                  alt="Мама, +7 911 222 33-44">
+            <span class="mom-avatar" aria-hidden="true"></span>
           </button>
         </li>
         <li class="contact-item" data-contact="Владимир Олегович С." data-phone="79002222233">
@@ -98,12 +100,18 @@
     <section id="transfer" class="view transfer" aria-label="Перевод Маме" hidden>
       <form id="transfer-form" novalidate>
         <header class="artwork transfer-header">
-          <img class="screen-image scenario-one-image" src="assets/recipient.png" width="786" height="126"
-               alt="+7 911 222 33 44">
-          <img class="screen-image scenario-two-image two-header-expanded" src="assets/two-header-expanded.png"
-               width="750" height="364" alt="">
-          <img class="screen-image scenario-two-image two-header-compact" src="assets/two-header-compact.png"
-               width="750" height="88" alt="">
+          <div class="artwork scenario-one-image one-header">
+            <img class="screen-image" src="assets/recipient.png" width="786" height="126" alt="+7 911 222 33 44">
+            <span class="mom-avatar" aria-hidden="true"></span>
+          </div>
+          <div class="scenario-two-image two-header-expanded">
+            <img class="screen-image" src="assets/two-header-expanded.png" width="750" height="364" alt="">
+            <span class="mom-avatar" aria-hidden="true"></span>
+          </div>
+          <div class="scenario-two-image two-header-compact">
+            <img class="screen-image" src="assets/two-header-compact.png" width="750" height="88" alt="">
+            <span class="mom-avatar" aria-hidden="true"></span>
+          </div>
           <h1 class="sr-only">Мама</h1>
           <button id="back-home" type="button" class="hotspot transfer-back" aria-label="Назад"></button>
         </header>

@@ -160,7 +160,7 @@ function openBankPicker() {
   keyboardSession = false;
   keyboardSeen = false;
   bankPicker.showModal();
-  scheduleKeyboardLayout();
+  syncKeyboardLayout();
 }
 
 function closeBankPicker() {
@@ -233,12 +233,20 @@ function syncKeyboardLayout() {
     keyboardSeen = false;
     screens.transfer.style.removeProperty("--keyboard-layout-shift");
     screens.transfer.style.removeProperty("--keyboard-viewport-top");
+    screens.transfer.style.removeProperty("--transfer-visible-height");
     return;
   }
   if (!viewport) return;
 
   // Safari can pan the visual viewport while keeping the layout viewport in place.
   const viewportTop = Math.max(0, viewport.offsetTop);
+  const layoutHeight = document.documentElement.clientHeight;
+  screens.transfer.style.setProperty("--transfer-visible-height", `${viewport.height}px`);
+  if (bankPicker.open) {
+    const coveredBottom = Math.max(0, layoutHeight - viewportTop - viewport.height);
+    bankPicker.style.setProperty("--bank-picker-visible-height", `${viewport.height}px`);
+    bankPicker.style.setProperty("--bank-picker-bottom", `${coveredBottom}px`);
+  }
   if (viewportTop > 0 && editing && screens.transfer.classList.contains("scenario-two")) {
     screens.transfer.style.setProperty("--keyboard-viewport-top", `${viewportTop}px`);
   } else {
@@ -252,7 +260,7 @@ function syncKeyboardLayout() {
   if (keyboardOpen) {
     keyboardSeen = true;
     // Keep the send button below the keypad in browsers that resize the layout viewport too.
-    const layoutShift = Math.max(0, focusHeight - document.documentElement.clientHeight);
+    const layoutShift = Math.max(0, focusHeight - layoutHeight);
     screens.transfer.style.setProperty("--keyboard-layout-shift", `${layoutShift}px`);
   } else {
     screens.transfer.style.removeProperty("--keyboard-layout-shift");
