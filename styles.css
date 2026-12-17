@@ -249,12 +249,18 @@ button.contact-row:active { background: #f7f7f7; }
   --transfer-gap-trim: clamp(0px, (var(--transfer-layout-height) - var(--transfer-available-height)) / 2, 8px);
   background: #fff;
 }
-.transfer.ready-to-send { --transfer-layout-height: calc(var(--transfer-content-height) + var(--footer-space)); }
+.transfer:not(.scenario-two) {
+  --first-transfer-height: 100dvh;
+  --transfer-available-height: calc(
+    min(var(--first-keyboard-height, var(--first-transfer-height)),
+        var(--first-transfer-height) - var(--footer-space)) - env(safe-area-inset-top, 0px)
+  );
+}
 #transfer-form {
   display: flow-root;
   padding-bottom: calc(85 * var(--u));
 }
-.transfer:not(.scenario-two).ready-to-send #transfer-form { padding-bottom: max(calc(85 * var(--u)), var(--footer-space)); }
+.transfer:not(.scenario-two) #transfer-form { padding-bottom: max(calc(85 * var(--u)), var(--footer-space)); }
 .transfer-back { left: 3%; top: 2%; width: 13%; height: 80%; border-radius: 50%; }
 .amount-details { margin-top: calc(42 * var(--u) - var(--transfer-gap-trim)); }
 .amount-row {
@@ -444,7 +450,7 @@ button.contact-row:active { background: #f7f7f7; }
   --bank-picker-limit: max(0px, calc(var(--bank-picker-visible-height, 100dvh) - env(safe-area-inset-top, 0px) - 16px));
   --bank-picker-gap-trim: clamp(0px, (var(--bank-picker-natural-height) - var(--bank-picker-limit)) / 2, 8px);
   position: fixed;
-  inset: auto 0 var(--bank-picker-bottom, 0px);
+  inset: auto 0 0;
   width: min(100%, 100cqw);
   max-width: none;
   max-height: none;
@@ -575,7 +581,7 @@ button.contact-row:active { background: #f7f7f7; }
   transition: top 285ms var(--motion-push), transform 285ms var(--motion-push);
 }
 .scenario-two:not(.ready-to-send) .amount-details {
-  top: calc(80 * var(--u) - var(--transfer-gap-trim));
+  top: calc(80 * var(--u) + 16px - var(--transfer-gap-trim));
   transform: none;
 }
 .scenario-two .amount-row { height: calc(48 * var(--u)); font-weight: 600; cursor: text; }
