@@ -359,6 +359,9 @@ button.contact-row:active { background: #f7f7f7; }
   width: calc(363 * var(--u));
   margin: calc(56 * var(--u) - var(--transfer-gap-trim)) auto 0;
 }
+.transfer:not(.scenario-two) :is(.amount-details, .accounts) {
+  transition: margin-top 180ms var(--motion-out);
+}
 .bank-card-tbank {
   position: absolute;
   inset: 0;

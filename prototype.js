@@ -44,6 +44,9 @@ let editing = true;
 let focusHeight = 0;
 let keyboardSession = false;
 let keyboardSeen = false;
+let firstKeyboardHeight = null;
+let firstKeyboardSettleTimer = null;
+let firstKeyboardCloseFallback = null;
 let sendTimer = null;
 let viewportFrame = 0;
 let currentBank = "sber";
@@ -157,8 +160,7 @@ function selectBank(bank) {
 
 function openBankPicker() {
   restoreAmountFocus = editing && document.activeElement === amount;
-  keyboardSession = false;
-  keyboardSeen = false;
+  resetKeyboardSession();
   bankPicker.showModal();
   syncKeyboardLayout();
 }
@@ -206,6 +208,7 @@ function putCaretAtEnd() {
 
 function startTransfer() {
   digits = "";
+  resetKeyboardSession();
   const expandedStart = selectedScenario === 2;
   screens.transfer.classList.toggle("scenario-two", expandedStart);
   editing = !expandedStart;
@@ -221,16 +224,43 @@ function startTransfer() {
 
 function finishEntry() {
   if (currentScreen !== "transfer" || bankPicker.open || !editing) return;
-  if (Number(digits) <= 0 && !screens.transfer.classList.contains("scenario-two")) return;
+  if (!screens.transfer.classList.contains("scenario-two")) {
+    if (Number(digits) <= 0) return;
+    if (keyboardSeen) {
+      // Some browsers deliver blur before sending any viewport resize events.
+      firstKeyboardCloseFallback ??= window.setTimeout(completeFirstKeyboardClose, 550);
+      amount.blur();
+      return;
+    }
+  }
   editing = false;
   renderStep();
   amount.blur();
 }
 
+function clearFirstKeyboardClose() {
+  window.clearTimeout(firstKeyboardSettleTimer);
+  window.clearTimeout(firstKeyboardCloseFallback);
+  firstKeyboardSettleTimer = null;
+  firstKeyboardCloseFallback = null;
+}
+
+function resetKeyboardSession() {
+  keyboardSession = false;
+  keyboardSeen = false;
+  firstKeyboardHeight = null;
+  clearFirstKeyboardClose();
+}
+
+function completeFirstKeyboardClose() {
+  resetKeyboardSession();
+  syncKeyboardLayout();
+  finishEntry();
+}
+
 function syncKeyboardLayout() {
   if (currentScreen !== "transfer") {
-    keyboardSession = false;
-    keyboardSeen = false;
+    resetKeyboardSession();
     screens.transfer.style.removeProperty("--keyboard-layout-shift");
     screens.transfer.style.removeProperty("--keyboard-viewport-top");
     screens.transfer.style.removeProperty("--transfer-visible-height");
@@ -241,13 +271,13 @@ function syncKeyboardLayout() {
   // Safari can pan the visual viewport while keeping the layout viewport in place.
   const viewportTop = Math.max(0, viewport.offsetTop);
   const layoutHeight = document.documentElement.clientHeight;
-  screens.transfer.style.setProperty("--transfer-visible-height", `${viewport.height}px`);
   if (bankPicker.open) {
     const coveredBottom = Math.max(0, layoutHeight - viewportTop - viewport.height);
     bankPicker.style.setProperty("--bank-picker-visible-height", `${viewport.height}px`);
     bankPicker.style.setProperty("--bank-picker-bottom", `${coveredBottom}px`);
   }
-  if (viewportTop > 0 && editing && screens.transfer.classList.contains("scenario-two")) {
+  const secondScenario = screens.transfer.classList.contains("scenario-two");
+  if (viewportTop > 0 && editing && secondScenario) {
     screens.transfer.style.setProperty("--keyboard-viewport-top", `${viewportTop}px`);
   } else {
     screens.transfer.style.removeProperty("--keyboard-viewport-top");
@@ -259,18 +289,28 @@ function syncKeyboardLayout() {
 
   if (keyboardOpen) {
     keyboardSeen = true;
+    if (!secondScenario) {
+      // Keep the form spacing fixed as the viewport grows during dismissal.
+      firstKeyboardHeight = Math.min(firstKeyboardHeight ?? viewport.height, viewport.height);
+    }
     // Keep the send button below the keypad in browsers that resize the layout viewport too.
     const layoutShift = Math.max(0, focusHeight - layoutHeight);
     screens.transfer.style.setProperty("--keyboard-layout-shift", `${layoutShift}px`);
-  } else {
+  } else if (secondScenario || !keyboardSeen) {
     screens.transfer.style.removeProperty("--keyboard-layout-shift");
   }
+  screens.transfer.style.setProperty("--transfer-visible-height", `${firstKeyboardHeight ?? viewport.height}px`);
 
   // Android can dismiss the keypad via system Back and leave the input focused.
+  window.clearTimeout(firstKeyboardSettleTimer);
+  firstKeyboardSettleTimer = null;
   if (keyboardSeen && unzoomed && occludedHeight <= 70) {
-    keyboardSeen = false;
-    keyboardSession = false;
-    finishEntry();
+    if (secondScenario) {
+      resetKeyboardSession();
+      finishEntry();
+    } else {
+      firstKeyboardSettleTimer = window.setTimeout(completeFirstKeyboardClose, 110);
+    }
   }
   if (!editing && !keyboardSeen) keyboardSession = false;
 }
@@ -372,6 +412,8 @@ amount.addEventListener("focus", () => {
     amount.blur();
     return;
   }
+  if (firstKeyboardSettleTimer !== null) resetKeyboardSession();
+  else clearFirstKeyboardClose();
   if (!keyboardSession || !editing) {
     focusHeight = Math.max(document.documentElement.clientHeight, viewport?.height ?? 0);
     keyboardSession = true;
