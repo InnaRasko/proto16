@@ -56,6 +56,7 @@ let viewportFrame = 0;
 let currentBank = "sber";
 let bankPickerPending = false;
 let bankPickerSettleTimer = null;
+let bankPickerOpenedByKeyboard = false;
 let keyboardDismissTouch = null;
 
 history.scrollRestoration = "manual";
@@ -175,13 +176,14 @@ function showBankPicker() {
   if (currentScreen !== "transfer" || bankPicker.open) return;
   resetKeyboardSession();
   finishEntry();
-  bankTrigger.focus({ preventScroll: true });
+  if (bankPickerOpenedByKeyboard) bankTrigger.focus({ preventScroll: true });
   bankPicker.showModal();
   syncKeyboardLayout();
 }
 
-function openBankPicker() {
+function openBankPicker(event) {
   if (bankPicker.open || bankPickerPending) return;
+  bankPickerOpenedByKeyboard = !event.pointerType && event.detail === 0;
   if (!viewport || (!keyboardSeen && document.activeElement !== amount)) {
     showBankPicker();
     return;
