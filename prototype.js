@@ -18,6 +18,7 @@ const contactMomItem = byId("contact-mom-item");
 const contactMom = byId("contact-mom");
 const form = byId("transfer-form");
 const amount = byId("amount");
+const amountRow = amount.closest(".amount-row");
 const amountField = byId("amount-field");
 const amountMirror = byId("amount-mirror");
 const quickAmounts = byId("quick-amounts");
@@ -31,10 +32,11 @@ const successAmount = byId("success-amount");
 const successRecipient = byId("success-recipient");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const viewport = window.visualViewport;
+const keyboardDismissDistance = 48;
 const numberFormat = new Intl.NumberFormat("ru-RU");
 const banks = {
-  sber: { name: "Сбер", image: "success-recipient.png", note: "Без комиссии. Мария Александровна С." },
-  tbank: { name: "Т-Банк", image: "success-recipient-tbank.png", note: "Без комиссии. Мария Александровна С. в Т-Банк." },
+  sber: { name: "Сбер", image: "success-recipient.svg", note: "Без комиссии. Мария Александровна С." },
+  tbank: { name: "Т-Банк", image: "success-recipient-tbank.svg", note: "Без комиссии. Мария Александровна С. в Т-Банк." },
 };
 
 let currentScreen = "home";
@@ -54,6 +56,7 @@ let viewportFrame = 0;
 let currentBank = "sber";
 let bankPickerPending = false;
 let bankPickerSettleTimer = null;
+let keyboardDismissTouch = null;
 
 history.scrollRestoration = "manual";
 history.replaceState({ screen: "home" }, "");
@@ -242,14 +245,11 @@ function startTransfer() {
 
 function finishEntry() {
   if (currentScreen !== "transfer" || bankPicker.open || bankPickerPending || !editing) return;
-  if (!screens.transfer.classList.contains("scenario-two")) {
-    if (Number(digits) <= 0) return;
-    if (keyboardSeen) {
-      // Some browsers deliver blur before sending any viewport resize events.
-      firstKeyboardCloseFallback ??= window.setTimeout(completeFirstKeyboardClose, 550);
-      amount.blur();
-      return;
-    }
+  if (keyboardSeen && !screens.transfer.classList.contains("scenario-two")) {
+    // Some browsers deliver blur before sending any viewport resize events.
+    firstKeyboardCloseFallback ??= window.setTimeout(completeFirstKeyboardClose, 550);
+    amount.blur();
+    return;
   }
   editing = false;
   renderStep();
@@ -443,11 +443,61 @@ quickAmounts.addEventListener("click", (event) => {
   putCaretAtEnd();
 });
 
-amount.closest(".amount-row").addEventListener("click", (event) => {
+amountRow.addEventListener("click", (event) => {
   if (event.target === amount || !screens.transfer.classList.contains("scenario-two") || amount.readOnly) return;
   amount.focus({ preventScroll: true });
   putCaretAtEnd();
 });
+
+screens.transfer.addEventListener("touchstart", (event) => {
+  keyboardDismissTouch = null;
+  if (event.touches.length !== 1 || document.activeElement !== amount || amountRow.contains(event.target)) return;
+
+  const touch = event.touches[0];
+  const visibleTop = viewport?.pageTop ?? window.scrollY;
+  const visibleHeight = viewport?.height ?? window.innerHeight;
+  if (touch.pageY - visibleTop >= visibleHeight / 2 || event.target.closest(".accounts")) {
+    keyboardDismissTouch = { touch, scrollTop: visibleTop };
+  }
+}, { passive: true });
+
+function dismissKeyboardFromGesture() {
+  keyboardDismissTouch = null;
+  amount.blur();
+}
+
+screens.transfer.addEventListener("touchmove", (event) => {
+  if (!keyboardDismissTouch || event.touches.length !== 1 || document.activeElement !== amount) return;
+  const start = keyboardDismissTouch.touch;
+  const touch = event.touches[0];
+  if (touch.identifier !== start.identifier) return;
+
+  // Screen coordinates keep the gesture distance stable while the page scrolls.
+  const vertical = Math.abs(touch.screenY - start.screenY);
+  const horizontal = Math.abs(touch.screenX - start.screenX);
+  if (vertical < 6 || vertical <= horizontal) return;
+  if (event.cancelable) event.preventDefault();
+  if (vertical >= keyboardDismissDistance) dismissKeyboardFromGesture();
+}, { passive: false });
+
+for (const event of ["touchend", "touchcancel"]) {
+  screens.transfer.addEventListener(event, () => {
+    const gesture = keyboardDismissTouch;
+    if (!gesture) return;
+    // Native scrolling can continue briefly after touch events stop.
+    window.setTimeout(() => {
+      if (keyboardDismissTouch === gesture) keyboardDismissTouch = null;
+    }, 350);
+  }, { passive: true });
+}
+
+function dismissKeyboardOnScroll() {
+  if (!keyboardDismissTouch || document.activeElement !== amount) return;
+  const scrollTop = viewport?.pageTop ?? window.scrollY;
+  if (Math.abs(scrollTop - keyboardDismissTouch.scrollTop) >= keyboardDismissDistance) {
+    dismissKeyboardFromGesture();
+  }
+}
 
 amount.addEventListener("focus", () => {
   if (sendTimer !== null) {
@@ -501,6 +551,7 @@ document.addEventListener("selectionchange", () => {
 });
 amount.addEventListener("select", syncCaret);
 amount.addEventListener("blur", () => {
+  keyboardDismissTouch = null;
   if (!keyboardSeen && Number(digits) <= 0) keyboardSession = false;
   finishEntry();
 });
@@ -524,4 +575,6 @@ form.addEventListener("submit", (event) => {
 
 viewport?.addEventListener("resize", scheduleKeyboardLayout);
 viewport?.addEventListener("scroll", scheduleKeyboardLayout);
+viewport?.addEventListener("scroll", dismissKeyboardOnScroll);
+window.addEventListener("scroll", dismissKeyboardOnScroll, { passive: true });
 window.addEventListener("resize", scheduleKeyboardLayout);

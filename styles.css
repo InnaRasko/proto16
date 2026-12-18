@@ -365,6 +365,7 @@ button.contact-row:active { background: #f7f7f7; }
   width: calc(363 * var(--u));
   margin: calc(56 * var(--u) - var(--transfer-gap-trim)) auto 0;
 }
+.transfer:has(#amount:focus) .accounts { touch-action: pan-x pinch-zoom; }
 .transfer:not(.scenario-two) :is(.amount-details, .accounts) {
   transition: margin-top 180ms var(--motion-out);
 }
@@ -389,7 +390,7 @@ button.contact-row:active { background: #f7f7f7; }
   transform: translateY(calc(10 * var(--u)));
   transition: opacity 160ms ease, transform 230ms var(--motion-out), visibility 0s 230ms;
 }
-.transfer.ready-to-send.using-tbank .sbp-terms {
+.transfer.ready-to-send.using-tbank.has-entered-amount .sbp-terms {
   visibility: visible;
   opacity: 1;
   transform: none;
@@ -609,8 +610,6 @@ button.contact-row:active { background: #f7f7f7; }
   bottom: calc(var(--send-bottom) + var(--send-height) + 22 * var(--u));
   width: calc(209 * var(--u));
 }
-.scenario-two:not(.has-entered-amount) .two-sbp-terms { visibility: hidden; opacity: 0; }
-
 .success {
   position: relative;
   z-index: 2;
@@ -687,13 +686,13 @@ button.contact-row:active { background: #f7f7f7; }
   background: #000;
   animation: transfer-dim 340ms var(--motion-push) both;
 }
-.status-entering { animation: status-push 340ms var(--motion-push) both; }
+.status-entering { animation: status-push 340ms var(--motion-push) backwards; }
 .status-entering .success-check { animation: check-bounce 440ms 170ms var(--motion-out) both; }
 .status-entering .success-check path {
   stroke-dasharray: 1;
   animation: check-draw 350ms 170ms var(--motion-push) both;
 }
-.status-entering .reveal { animation: status-reveal 300ms var(--reveal-delay) var(--motion-out) both; }
+.status-entering .reveal { animation: status-reveal 300ms var(--reveal-delay) var(--motion-out) backwards; }
 .success-title { --reveal-delay: 330ms; }
 .success-amount { --reveal-delay: 390ms; }
 .success-recipient { --reveal-delay: 450ms; }
