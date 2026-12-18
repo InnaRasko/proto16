@@ -217,16 +217,16 @@ function startSending() {
   renderStep();
 }
 
-function syncCaret() {
-  const end = amount.value.length;
-  amountField.classList.toggle("caret-at-end",
-    amount.selectionStart === end && amount.selectionEnd === end);
-}
-
 function putCaretAtEnd() {
   const end = amount.value.length;
-  amount.setSelectionRange(end, end);
-  syncCaret();
+  if (amount.selectionStart !== end || amount.selectionEnd !== end) amount.setSelectionRange(end, end);
+  amountField.classList.add("caret-at-end");
+}
+
+function syncAmountSelection() {
+  if (document.activeElement !== amount) return;
+  if (amount.selectionStart === amount.selectionEnd) putCaretAtEnd();
+  else amountField.classList.remove("caret-at-end");
 }
 
 function startTransfer() {
@@ -367,16 +367,6 @@ function scheduleKeyboardLayout() {
   });
 }
 
-function formattedCaret(value, digitCount) {
-  if (digitCount <= 0) return 0;
-  let seen = 0;
-  for (let index = 0; index < value.length; index += 1) {
-    if (/\d/.test(value[index])) seen += 1;
-    if (seen === digitCount) return index + 1;
-  }
-  return value.length;
-}
-
 byId("open-menu").addEventListener("click", () => navigate("menu"));
 byId("start-first").addEventListener("click", () => {
   selectedScenario = 1;
@@ -446,7 +436,11 @@ quickAmounts.addEventListener("click", (event) => {
 });
 
 amountRow.addEventListener("click", (event) => {
-  if (event.target === amount || !screens.transfer.classList.contains("scenario-two") || amount.readOnly) return;
+  if (event.target === amount) {
+    syncAmountSelection();
+    return;
+  }
+  if (!screens.transfer.classList.contains("scenario-two") || amount.readOnly) return;
   amount.focus({ preventScroll: true });
   putCaretAtEnd();
 });
@@ -520,38 +514,21 @@ amount.addEventListener("focus", () => {
     editing = true;
     renderAmount();
   }
-  syncCaret();
+  putCaretAtEnd();
   scheduleKeyboardLayout();
 });
 
-amount.addEventListener("beforeinput", (event) => {
-  const start = amount.selectionStart;
-  if (start !== amount.selectionEnd) return;
-  const value = amount.value;
-  if (event.inputType === "deleteContentBackward" && /\s/.test(value[start - 1] ?? "")) {
-    amount.setSelectionRange(start - 2, start);
-  }
-  if (event.inputType === "deleteContentForward" && /\s/.test(value[start] ?? "")) {
-    amount.setSelectionRange(start, start + 2);
-  }
-});
+amount.addEventListener("beforeinput", syncAmountSelection);
 
 amount.addEventListener("input", () => {
-  const raw = amount.value;
-  const rawDigits = raw.replace(/[^0-9]/g, "");
-  const leadingZeros = rawDigits.match(/^0+(?=\d)/)?.[0].length ?? 0;
-  const digitsBeforeCaret = raw.slice(0, amount.selectionStart).replace(/[^0-9]/g, "").length;
-  digits = rawDigits.slice(leadingZeros, leadingZeros + 9);
+  digits = amount.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 9);
   renderAmount();
-  const caret = !digits || rawDigits === "0" ? 1 : formattedCaret(amount.value, digitsBeforeCaret - leadingZeros);
-  amount.setSelectionRange(caret, caret);
-  syncCaret();
+  putCaretAtEnd();
 });
 
-document.addEventListener("selectionchange", () => {
-  if (document.activeElement === amount) syncCaret();
-});
-amount.addEventListener("select", syncCaret);
+document.addEventListener("selectionchange", syncAmountSelection);
+amount.addEventListener("selectionchange", syncAmountSelection);
+amount.addEventListener("select", syncAmountSelection);
 amount.addEventListener("blur", () => {
   keyboardDismissTouch = null;
   if (!keyboardSeen && Number(digits) <= 0) keyboardSession = false;
